@@ -99,7 +99,7 @@ const structuredData = {
             </p>
             <h1 class="hero-title relative mx-auto font-hero font-medium" id="hero-title">
               <span class="hero-title-base block">{copy.hero.title}</span>
-              <span class="hero-title-tint pointer-events-none absolute inset-0 select-none" data-hero-title-tint aria-hidden="true" hidden>
+              <span class="hero-title-tint pointer-events-none absolute select-none" data-hero-title-tint aria-hidden="true" hidden>
                 <span class="hero-title-warp block">{copy.hero.title}</span>
               </span>
             </h1>
@@ -194,6 +194,8 @@ const structuredData = {
   }
 
   .hero-title {
+    --title-effect-padding: 2rem;
+    display: flow-root;
     max-inline-size: 6.05em;
     margin-top: clamp(2.75rem, 3.45vw, 4rem);
     font-size: clamp(2.8rem, 7.85vw, 9.375rem);
@@ -202,13 +204,22 @@ const structuredData = {
     overflow-wrap: anywhere;
   }
 
+  .hero-title-base,
+  .hero-title-warp {
+    padding: var(--title-effect-padding);
+  }
+
+  .hero-title-base {
+    margin: calc(-1 * var(--title-effect-padding));
+  }
+
   .hero-title[data-warping] .hero-title-base {
     mask-image: linear-gradient(#000, #000), var(--title-trail);
     mask-composite: var(--title-cutout);
-    mask-clip: no-clip;
   }
 
   .hero-title-tint {
+    inset: calc(-1 * var(--title-effect-padding));
     mask-image: var(--title-trail);
   }
 

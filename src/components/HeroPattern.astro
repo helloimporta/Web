@@ -287,7 +287,9 @@ const { tone = 'light', mobileWave = false } = Astro.props;
         const intensity = fade((point.expires - now) / trailDuration);
         if (intensity < 0.025) continue;
 
-        masks.push(`radial-gradient(circle ${brushRadius}px at ${x}px ${y}px, rgb(0 0 0 / ${intensity.toFixed(3)}) 15%, rgb(0 0 0 / ${(intensity * 0.65).toFixed(3)}) 50%, transparent 100%)`);
+        // The masks start at the padded edge, outside the heading's layout box.
+        const center = `calc(${x}px + var(--title-effect-padding)) calc(${y}px + var(--title-effect-padding))`;
+        masks.push(`radial-gradient(circle ${brushRadius}px at ${center}, rgb(0 0 0 / ${intensity.toFixed(3)}) 15%, rgb(0 0 0 / ${(intensity * 0.65).toFixed(3)}) 50%, transparent 100%)`);
       }
       if (!masks.length) {
         clearTitle();
