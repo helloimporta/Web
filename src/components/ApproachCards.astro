@@ -75,6 +75,18 @@ const { locale } = Astro.props;
     box-shadow: 0 2px 5px #2929290a;
   }
 
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card-face {
+      transition: transform 420ms cubic-bezier(.22, 1.35, .36, 1), box-shadow 280ms ease-out;
+    }
+
+    .approach-card:hover .card-face {
+      transform: perspective(1100px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+      box-shadow: 0 10px 24px #29292918;
+    }
+  }
+
   .card-art {
     display: grid;
     place-items: center;
@@ -133,6 +145,24 @@ const { locale } = Astro.props;
 
     const cards = Array.from(stack.querySelectorAll<HTMLElement>('.approach-card'));
     const media = gsap.matchMedia();
+    media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      function tilt(event: PointerEvent) {
+        const card = event.currentTarget as HTMLElement;
+        const box = card.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width - 0.5;
+        const y = (event.clientY - box.top) / box.height - 0.5;
+        card.style.setProperty('--tilt-x', `${-y * 3}deg`);
+        card.style.setProperty('--tilt-y', `${x * 3}deg`);
+      }
+
+      cards.forEach(card => card.addEventListener('pointermove', tilt));
+      return () => cards.forEach(card => {
+        card.removeEventListener('pointermove', tilt);
+        card.style.removeProperty('--tilt-x');
+        card.style.removeProperty('--tilt-y');
+      });
+    });
+
     const deckSpace = '(min-width: 20rem) and (min-height: 32rem)';
     const dealStart = 0.38;
     const dealInterval = 1.46;

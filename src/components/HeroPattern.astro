@@ -102,14 +102,31 @@ const { tone = 'light', mobileWave = false } = Astro.props;
       context.fillStyle = ink;
     }
 
+    const services = canvas.closest('#services')?.querySelectorAll<HTMLElement>('.studio-services li');
+    let pulseStart = -Infinity;
+    let pulseY = 0;
+
+    function sendPulse(event: PointerEvent) {
+      const item = event.currentTarget as HTMLElement;
+      const bounds = canvas.getBoundingClientRect();
+      const source = item.getBoundingClientRect();
+      if (source.right > bounds.left || !bounds.height) return;
+      pulseY = (source.top + source.height / 2 - bounds.top) / bounds.height;
+      pulseStart = waveTime;
+    }
+
     function drawWave(initial = false) {
-      const travel = waveTime * 0.85;
+      const travel = waveTime * 0.85 + 0.82 * Math.sin(waveTime * 0.62);
+      const drift = 0.55 * Math.sin(waveTime * 0.43);
+      const pulse = (waveTime - pulseStart) / 1.35;
       if (initial) context.beginPath();
 
       for (let row = 0; row < rows; row++) {
         const parity = row % 2;
         const threshold = parity === 0 ? -0.04 : 0.3;
-        const bend = 1.15 * Math.sin(row * 0.039 + waveTime * 0.32);
+        const bend = (1.15 + drift) * Math.sin(row * 0.039 + waveTime * 0.32);
+        const offset = row / rows - pulseY;
+        const strength = pulse < 1 ? 0.65 * (1 - pulse) * Math.exp(-32 * offset ** 2) : 0;
         const top = Math.round((row * cellSize + dotSize) * scaleY);
         const height = Math.round((row + 1) * cellSize * scaleY) - top;
 
@@ -119,7 +136,10 @@ const { tone = 'light', mobileWave = false } = Astro.props;
           const edge = Math.abs((2 * column) / columns - 1);
           const crest = 0.46 * Math.cos(column * 0.105 + bend - travel);
           const ripple = 0.1 * Math.sin(column * 0.032 - row * 0.04 + waveTime * 0.35);
-          const next = Number(crest + ripple + 0.19 * edge ** 2 + jitter[index] > threshold);
+          // A curved wave travels from the hovered service into the adjacent panel.
+          const distance = column / columns + offset ** 2 - pulse * 1.3;
+          const signal = strength ? strength * Math.max(0, 1 - 8 * Math.abs(distance)) : 0;
+          const next = Number(crest + signal + ripple + 0.19 * edge ** 2 + jitter[index] > threshold);
           if (bridges[index] === next) continue;
           bridges[index] = next;
 
@@ -356,6 +376,7 @@ const { tone = 'light', mobileWave = false } = Astro.props;
         resizeObserver.observe(canvas);
         if (animate) gsap.ticker.add(tick);
         if (canHover) {
+          services?.forEach(item => item.addEventListener('pointerenter', sendPulse));
           window.addEventListener('pointermove', move, { passive: true });
           window.addEventListener('pointerout', leave);
         }
@@ -366,6 +387,8 @@ const { tone = 'light', mobileWave = false } = Astro.props;
       gsap.ticker.remove(tick);
       lastWave = undefined;
       if (canHover) {
+        pulseStart = -Infinity;
+        services?.forEach(item => item.removeEventListener('pointerenter', sendPulse));
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerout', leave);
         resetTrail(true);

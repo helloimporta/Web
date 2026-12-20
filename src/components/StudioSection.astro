@@ -141,6 +141,16 @@ const { title, items, quote } = Astro.props;
     font-size: clamp(0.875rem, 1.2vw, 1.125rem);
   }
 
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .studio-services h3 {
+      transition: transform 240ms ease-out;
+    }
+
+    .studio-services li:hover h3 {
+      transform: translateX(6px);
+    }
+  }
+
   @media (min-width: 48rem) {
     .studio {
       grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
