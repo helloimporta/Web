@@ -1,0 +1,60 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import HeroPattern from '../components/HeroPattern.astro';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import { defaultLocale } from '../i18n';
+import Layout from '../layouts/Layout.astro';
+
+export const prerender = false;
+Astro.response.status = 404;
+
+const locale = Astro.url.pathname.split('/')[1] === 'es' ? 'es' : defaultLocale;
+const localizedPaths = { en: getRelativeLocaleUrl('en'), es: getRelativeLocaleUrl('es') };
+const copy = locale === 'es'
+  ? {
+      title: 'No encontramos esta página',
+      description: 'Es posible que el enlace haya cambiado o que la página ya no exista.',
+      action: 'Volver al inicio',
+    }
+  : {
+      title: 'We couldn’t find this page',
+      description: 'The link may have changed or the page may no longer exist.',
+      action: 'Back to home',
+    };
+---
+
+<Layout lang={locale} title={`404 · ${copy.title} | Importa`} description={copy.description} {localizedPaths}>
+  <div class="error-page relative isolate grid overflow-hidden text-[#292929]">
+    <HeroPattern mobileWave />
+    <header class="absolute inset-x-0 top-0 z-10 flex justify-between p-4 sm:p-6">
+      <a href={localizedPaths[locale]}>
+        <img class="rounded-md" src="/logo.jpg" width="36" height="36" alt="Importa" />
+      </a>
+      <LanguageSwitcher {locale} paths={localizedPaths} />
+    </header>
+    <main class="relative self-center px-5 py-24 text-center">
+      <h1 class="font-hero font-medium">
+        <span class="block text-[clamp(7rem,22vmin,16rem)] leading-none tracking-[-0.07em]">404</span>
+        <span class="mt-4 block text-4xl leading-none tracking-tight text-balance sm:text-6xl">{copy.title}</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-[42ch] text-base leading-snug text-pretty sm:text-xl">{copy.description}</p>
+      <a
+        href={localizedPaths[locale]}
+        class="mt-8 inline-grid min-h-11 place-items-center rounded-md border border-[#292929] bg-lime px-5 font-mono text-xs font-semibold uppercase motion-safe:transition-colors hover:bg-[#292929] hover:text-white focus-visible:outline-[#292929]"
+      >
+        {copy.action}
+      </a>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .error-page {
+    --gutter: clamp(0.75rem, 2vw, 1.5rem);
+    margin: var(--gutter);
+    min-height: calc(100svh - 2 * var(--gutter));
+    border-radius: clamp(1rem, 2vw, 1.5rem);
+    background: radial-gradient(ellipse at 50% 42%, #eee 20%, #e2e2e2 100%);
+    box-shadow: 0 2px 3px #2929290a, 0 8px 20px #2929290f;
+  }
+</style>

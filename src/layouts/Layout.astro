@@ -15,7 +15,7 @@ interface Props {
 const { lang, title, description, localizedPaths, socialTitle = title, socialDescription = description } = Astro.props;
 const rootPath = import.meta.env.BASE_URL;
 const site = Astro.site;
-const canonical = site && new URL(localizedPaths[lang], site).href;
+const canonical = Astro.response.status !== 404 && site && new URL(localizedPaths[lang], site).href;
 const ogImage = site && new URL('/og.png', site).href;
 const ogImageAlt =
 	lang === 'es'
